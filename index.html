@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Folio Stamper</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-left">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="8" y1="13" x2="16" y2="13"/>
+        <line x1="8" y1="17" x2="16" y2="17"/>
+      </svg>
+    </div>
+    <h1>PDF Folio Stamper</h1>
+  </div>
+  <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema">
+    <span class="theme-icon">🌙</span>
+    <span class="theme-text">Dark</span>
+  </button>
+</header>
+
+<main class="app-main">
+  <aside class="sidebar">
+    <section class="panel">
+      <h2 class="panel-title">Configuración del Folio</h2>
+      
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="prefix">Prefijo</label>
+          <input type="text" id="prefix" value="L" placeholder="L" maxlength="10">
+        </div>
+        <div class="form-group">
+          <label for="startNum">Número inicial</label>
+          <input type="number" id="startNum" value="1" min="1" max="99999">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-header">
+          <label for="fontSize">Tamaño de fuente</label>
+          <span class="range-value" id="fontSizeVal">14pt</span>
+        </div>
+        <input type="range" id="fontSize" min="8" max="32" value="14" step="1" class="range-input">
+      </div>
+
+      <div class="margin-controls">
+        <div class="margin-group">
+          <label for="marginTop">
+            <span class="material-icons margin-icon">arrow_upward</span>
+            Margen superior (Y)
+          </label>
+          <div class="margin-control">
+            <button class="margin-btn" data-target="marginTop" data-action="decrease" title="Bajar folio">
+              <span class="material-icons">keyboard_arrow_down</span>
+            </button>
+            <input type="number" id="marginTop" value="40" min="0" max="200">
+            <button class="margin-btn" data-target="marginTop" data-action="increase" title="Subir folio">
+              <span class="material-icons">keyboard_arrow_up</span>
+            </button>
+          </div>
+          <span class="margin-hint">Mueve el folio hacia arriba o abajo</span>
+        </div>
+        
+        <div class="margin-group">
+          <label for="marginRight">
+            <span class="material-icons margin-icon">arrow_forward</span>
+            Margen derecho (X)
+          </label>
+          <div class="margin-control">
+            <button class="margin-btn" data-target="marginRight" data-action="decrease" title="Mover a la izquierda">
+              <span class="material-icons">keyboard_arrow_left</span>
+            </button>
+            <input type="number" id="marginRight" value="20" min="0" max="200">
+            <button class="margin-btn" data-target="marginRight" data-action="increase" title="Mover a la derecha">
+              <span class="material-icons">keyboard_arrow_right</span>
+            </button>
+          </div>
+          <span class="margin-hint">Mueve el folio hacia la izquierda o derecha</span>
+        </div>
+      </div>
+
+      <div class="toggle-group">
+        <div class="toggle-row">
+          <span class="toggle-label">Estampar en todas las páginas</span>
+          <button class="toggle-btn active" id="toggleAllPages" role="switch" aria-checked="true">
+            <span class="toggle-track">
+              <span class="toggle-thumb"></span>
+            </span>
+          </button>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Auto-incrementar por archivo</span>
+          <button class="toggle-btn active" id="toggleAutoIncrement" role="switch" aria-checked="true">
+            <span class="toggle-track">
+              <span class="toggle-thumb"></span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Archivos PDF</h2>
+      
+      <div class="upload-area" id="uploadArea">
+        <div class="upload-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <p class="upload-text">Arrastra PDFs aquí</p>
+        <p class="upload-subtext">o haz clic para seleccionar</p>
+        <input type="file" id="fileInput" accept=".pdf" multiple hidden>
+      </div>
+
+      <div class="file-list" id="fileList">
+        <div class="empty-state" id="emptyState">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <p>Sin archivos cargados</p>
+          <span>Los PDFs appearcerán aquí</span>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <div class="content-area">
+    <section class="panel preview-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Vista Previa del Folio</h2>
+        <div class="preview-controls">
+          <span class="preview-hint">👁️ Vista en tiempo real - Mueve las flechas para ver cambios</span>
+        </div>
+      </div>
+      
+      <div class="preview-wrapper" id="previewWrapper">
+        <div class="preview-main" id="previewMain">
+          <div class="empty-state large" id="previewEmpty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            <p>Carga PDFs para ver la previsualización</p>
+            <span>El folio se mostrará en la esquina superior derecha</span>
+          </div>
+      </div>
+
+      <div class="preview-grid" id="previewGrid" hidden>
+        <!-- Mini thumbnails -->
+      </div>
+    </section>
+
+    <section class="panel action-panel">
+      <button class="btn-primary" id="stampBtn" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span>Comenzar Folio</span>
+      </button>
+
+      <div class="progress-container" id="progressContainer" hidden>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-text" id="progressText">Procesando...</div>
+      </div>
+
+      <div class="results-grid" id="resultsGrid"></div>
+    </section>
+  </div>
+</main>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
