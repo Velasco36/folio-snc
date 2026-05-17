@@ -193,7 +193,7 @@
     config = getConfig();
     state.files.forEach((f, i) => {
       const num = config.autoIncrement ? config.startNum + i : config.startNum;
-      f.folio = `${config.prefix}- (${num2wordsEs(num)}) ${config.prefix}-${num}`;
+      f.folio = `${config.prefix}-${num} ${config.prefix}- (${num2wordsEs(num)})`;
     });
     renderFileList();
     schedulePreview();
@@ -731,7 +731,7 @@
         const { width, height } = page.getSize();
         
         const folioNum = startFolioNum + p;
-        const folio = `${config.prefix}- (${num2wordsEs(folioNum)}) ${config.prefix}-${folioNum}`;
+        const folio = `${config.prefix}-${folioNum} ${config.prefix}- (${num2wordsEs(folioNum)})`;
         console.log(`  📝 Página ${p+1} → Folio: ${folio}`);
 
         // Draw text rotated -90° reading top-to-bottom at top-right corner
