@@ -49,9 +49,9 @@ def foliar_pdf(ruta_entrada: Path, ruta_salida: Path,
             writer.add_page(pagina)
             continue
 
-        # Generar texto del folio actual, ej: "L-1 L-(UNO)"
+        # Generar texto del folio actual, ej: "L- (UNO) L-1"
         texto_num = num2words(contador, lang='es').upper()
-        folio_actual = f"{prefijo}-{contador} {prefijo}-({texto_num})"
+        folio_actual = f"{prefijo}- ({texto_num}) {prefijo}-{contador}"
 
         # Dimensiones y coordenadas reales de la página
         mb = pagina.mediabox
