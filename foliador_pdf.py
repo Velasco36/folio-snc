@@ -67,27 +67,27 @@ def foliar_pdf(ruta_entrada: Path, ruta_salida: Path,
         rot = (int(rot) % 360 + 360) % 360
 
         # Dependiendo de la rotación visual, determinamos la esquina superior derecha
-        # y la dirección del texto (para que sea vertical de abajo a arriba).
+        # y la dirección del texto (para que sea vertical de ARRIBA a ABAJO).
         if rot == 0:
-            x = right - MARGIN_RIGHT
+            x = right - MARGIN_RIGHT - FONT_SIZE * 0.75
             y = top - MARGIN_TOP
-            angle = 90
+            angle = 270
         elif rot == 90:
             x = left + MARGIN_TOP
-            y = top - MARGIN_RIGHT
-            angle = 180
+            y = top - MARGIN_RIGHT - FONT_SIZE * 0.75
+            angle = 0
         elif rot == 180:
-            x = left + MARGIN_RIGHT
+            x = left + MARGIN_RIGHT + FONT_SIZE * 0.75
             y = bottom + MARGIN_TOP
-            angle = 270
+            angle = 90
         elif rot == 270:
             x = right - MARGIN_TOP
-            y = bottom + MARGIN_RIGHT
-            angle = 0
+            y = bottom + MARGIN_RIGHT + FONT_SIZE * 0.75
+            angle = 180
         else:
-            x = right - MARGIN_RIGHT
+            x = right - MARGIN_RIGHT - FONT_SIZE * 0.75
             y = top - MARGIN_TOP
-            angle = 90
+            angle = 270
 
         # Crear overlay con el mismo tamaño desrotado de la página original
         buffer = io.BytesIO()
@@ -95,13 +95,13 @@ def foliar_pdf(ruta_entrada: Path, ruta_salida: Path,
         c.setFont(FONT_NAME, FONT_SIZE)
         c.setFillColorRGB(*TEXT_COLOR)
 
-        # Ajustamos el origen (reportlab empieza en 0,0, pdf original en left,bottom)
+        # Ajustamos el origen
         c.saveState()
         c.translate(x - left, y - bottom)
         c.rotate(angle)
-        # drawRightString dibuja hacia atrás (en la dirección negativa de las X locales), 
-        # para asegurar que termine justo en el margen establecido sin salirse del borde.
-        c.drawRightString(0, 0, folio_actual)
+        # drawString dibuja en la dirección positiva de X.
+        # Al rotar 270 grados, X apunta hacia ABAJO, logrando lectura top-to-bottom.
+        c.drawString(0, 0, folio_actual)
         c.restoreState()
 
         c.save()

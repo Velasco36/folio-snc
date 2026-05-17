@@ -734,16 +734,14 @@
         const folio = `${config.prefix}- (${num2wordsEs(folioNum)}) ${config.prefix}-${folioNum}`;
         console.log(`  📝 Página ${p+1} → Folio: ${folio}`);
 
-        const textWidth = font.widthOfTextAtSize(folio, config.fontSize);
-
-        // Draw text rotated 90° reading bottom-to-top at top-right corner
+        // Draw text rotated -90° reading top-to-bottom at top-right corner
         page.drawText(folio, {
-          x: width - config.marginRight,
-          y: height - config.marginTop - textWidth,
+          x: width - config.marginRight - (config.fontSize * 0.75), // Ajuste por la altura de la fuente
+          y: height - config.marginTop,
           size: config.fontSize,
           font: font,
           color: rgb(0, 0, 0),
-          rotate: PDFLib.degrees(90)
+          rotate: PDFLib.degrees(-90)
         });
       }
 
