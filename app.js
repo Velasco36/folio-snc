@@ -619,15 +619,40 @@
     if (!mergedResult.error) {
       const item = document.createElement('div');
       item.className = 'result-item success';
-      item.style.gridColumn = '1 / -1'; // Ocupar toda la fila para destacarlo
+      item.style.gridColumn = '1 / -1';
       item.style.border = '2px solid var(--accent-primary)';
       item.innerHTML = `
         <span class="result-icon">📦</span>
         <span class="result-name"><strong>PDF UNIFICADO (${escapeHtml(mergedResult.outputName)})</strong></span>
         <span class="result-meta">${state.files.length} archivos • ${formatSize(mergedResult.size)}</span>
-        <a class="result-link" href="${mergedResult.url}" download="${mergedResult.outputName}">Descargar Unificado</a>
+        <a class="result-link" href="${mergedResult.url}" download="${mergedResult.outputName}">⬇ Descargar</a>
       `;
       elements.resultsGrid.appendChild(item);
+
+      // Descarga automática del PDF unificado
+      setTimeout(() => {
+        try {
+          fetch(mergedResult.url)
+            .then(res => res.blob())
+            .then(blob => {
+              const url = window.URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.style.display = 'none';
+              a.href = url;
+              a.download = mergedResult.outputName;
+              document.body.appendChild(a);
+              a.click();
+              setTimeout(() => {
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+              }, 100);
+              console.log('⬇ Descarga iniciada:', mergedResult.outputName);
+            })
+            .catch(e => console.error('Error en descarga:', e));
+        } catch (e) {
+          console.error('Error en descarga automática:', e);
+        }
+      }, 500);
     }
 
     results.forEach(r => {
@@ -702,7 +727,7 @@
       const outputName = `folios_unidos_${config.prefix}${config.startNum}.pdf`;
 
       return {
-        arrayBuffer: mergedBytes.buffer,
+        arrayBuffer: mergedBytes,
         outputName: outputName,
         url: url,
         size: blob.size,
