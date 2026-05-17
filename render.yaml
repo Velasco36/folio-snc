@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: folio-snc
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 18.17.0
+      - key: PORT
+        value: 10000
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-cache
+      - path: /src/*
+        name: Cache-Control
+        value: max-age=31536000, immutable

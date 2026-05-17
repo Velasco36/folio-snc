@@ -1,0 +1,17 @@
+{
+  "name": "pdf-folio-stamper",
+  "version": "1.0.0",
+  "description": "PDF Folio Stamper - Estampa folios en PDFs desde el navegador",
+  "private": true,
+  "scripts": {
+    "start": "serve . -l $PORT --single",
+    "build": "echo build ok",
+    "dev": "serve . -l 3000 --single"
+  },
+  "dependencies": {
+    "serve": "^14.2.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
